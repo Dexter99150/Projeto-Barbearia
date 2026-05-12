@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Barbearia — Painel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --surface2: #1e1e1e;
+    --surface3: #252525;
+    --border: #2e2e2e;
+    --border2: #3a3a3a;
+    --text: #f0ebe3;
+    --text2: #9a9488;
+    --text3: #5c574f;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --gold-dim: #c9a84c22;
+    --red: #e05252;
+    --green: #52c978;
+    --radius: 10px;
+    --radius-lg: 16px;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 400;
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 10;
+  }
+
+  .logo {
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gold2);
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+  }
+
+  .logo span {
+    display: block;
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--text3);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  nav { padding: 16px 12px; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text2);
+    transition: all 0.15s;
+    margin-bottom: 2px;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: var(--gold-dim);
+    color: var(--gold2);
+    border: 1px solid #c9a84c33;
+  }
+
+  .nav-icon { font-size: 16px; width: 18px; text-align: center; }
+
+  .sidebar-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* Main */
+  .main {
+    margin-left: 220px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  .topbar {
+    padding: 20px 32px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+  }
+
+  .topbar h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .topbar-sub { font-size: 13px; color: var(--text3); margin-top: 2px; }
+
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* Stats */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+  }
+
+  .stat-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 700; color: var(--text); }
+  .stat-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+  /* Table card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+
+  .card-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title { font-size: 14px; font-weight: 500; color: var(--text); }
+
+  /* Buttons */
+  .btn {
+    padding: 8px 16px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-gold {
+    background: var(--gold);
+    color: #0e0e0e;
+  }
+
+  .btn-gold:hover { background: var(--gold2); }
+
+  .btn-ghost {
+    background: var(--surface2);
+    color: var(--text2);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { background: var(--surface3); color: var(--text); }
+
+  .btn-danger {
+    background: #e0525222;
+    color: var(--red);
+    border: 1px solid #e0525233;
+  }
+
+  .btn-danger:hover { background: #e0525233; }
+
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+  /* Table */
+  table { width: 100%; border-collapse: collapse; }
+
+  th {
+    text-align: left;
+    padding: 10px 20px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface2);
+  }
+
+  td {
+    padding: 12px 20px;
+    font-size: 13px;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: var(--surface2); }
+
+  .td-muted { color: var(--text2); }
+  .td-gold { color: var(--gold2); font-weight: 500; }
+
+  /* Badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .badge-green { background: #52c97822; color: var(--green); }
+  .badge-gold { background: var(--gold-dim); color: var(--gold2); }
+  .badge-red { background: #e0525222; color: var(--red); }
+  .badge-gray { background: var(--surface3); color: var(--text2); }
+
+  /* Modal */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #00000099;
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-lg);
+    padding: 28px;
+    width: 440px;
+    max-width: 95vw;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 500;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  /* Form */
+  .form-group { margin-bottom: 16px; }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+    transition: border 0.15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+
+  select option { background: var(--surface2); }
+
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.25s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: #52c97844; }
+  .toast.error { border-color: #e0525244; }
+
+  /* Empty state */
+  .empty {
+    padding: 48px 20px;
+    text-align: center;
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  /* Action group */
+  .actions { display: flex; gap: 6px; }
+
+  /* Divider */
+  .section-divider { height: 1px; background: var(--border); margin: 28px 0; }
+
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <h1>Barbershop</h1>
+    <span>Painel de Controle</span>
+  </div>
+  <nav>
+    <button class="nav-item active" onclick="showTab('clientes')">
+      <span class="nav-icon">&#9786;</span> Clientes
+    </button>
+    <button class="nav-item" onclick="showTab('servicos')">
+      <span class="nav-icon">&#9986;</span> Serviços
+    </button>
+    <button class="nav-item" onclick="showTab('agendamentos')">
+      <span class="nav-icon">&#128197;</span> Agendamentos
+    </button>
+  </nav>
+  <div class="sidebar-footer">Sistema de Barbearia v1.0</div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h2 id="page-title">Clientes</h2>
+      <div class="topbar-sub" id="page-sub">Gerencie os clientes cadastrados</div>
+    </div>
+    <button class="btn btn-gold" id="btn-novo" onclick="abrirModalNovo()">
+      + Novo
+    </button>
+  </div>
+
+  <div class="content">
+
+    <!-- Stats -->
+    <div class="stats-grid" id="stats-grid"></div>
+
+    <!-- Tabela principal -->
+    <div class="card" id="main-card">
+      <div class="card-header">
+        <span class="card-title" id="table-title">Lista de Clientes</span>
+      </div>
+      <div id="table-area"><div class="empty">Carregando...</div></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="fecharModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modal-title">Novo Cliente</div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="fecharModalDireto()">Cancelar</button>
+      <button class="btn btn-gold" id="btn-salvar" onclick="salvar()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API = {
+  clientes:      'http://localhost:5000',
+  servicos:      'http://localhost:5001',
+  agendamentos:  'http://localhost:5002'
+};
+
+let tabAtual = 'clientes';
+let editandoId = null;
+let dadosServicos = [];
+let dadosClientes = [];
+
+// ── Navegação ────────────────────────────────────────────────
+function showTab(tab) {
+  tabAtual = tab;
+  editandoId = null;
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  const titulos = { clientes: 'Clientes', servicos: 'Serviços', agendamentos: 'Agendamentos' };
+  const subs = { clientes: 'Gerencie os clientes cadastrados', servicos: 'Serviços e preços oferecidos', agendamentos: 'Agenda de atendimentos' };
+
+  document.getElementById('page-title').textContent = titulos[tab];
+  document.getElementById('page-sub').textContent = subs[tab];
+  document.getElementById('table-title').textContent = 'Lista de ' + titulos[tab];
+
+  carregar();
+}
+
+// ── Carregar dados ──────────────────────────────────────────
+async function carregar() {
+  document.getElementById('table-area').innerHTML = '<div class="empty">Carregando...</div>';
+
+  if (tabAtual === 'agendamentos') {
+    await Promise.all([carregarServicos(), carregarClientes()]);
+  }
+
+  if (tabAtual === 'clientes') await carregarClientesUI();
+  if (tabAtual === 'servicos') await carregarServicosUI();
+  if (tabAtual === 'agendamentos') await carregarAgendamentosUI();
+}
+
+async function carregarClientes() {
+  try {
+    const r = await fetch(API.clientes + '/clientes');
+    dadosClientes = await r.json();
+  } catch { dadosClientes = []; }
+}
+
+async function carregarServicos() {
+  try {
+    const r = await fetch(API.servicos + '/servicos');
+    dadosServicos = await r.json();
+  } catch { dadosServicos = []; }
+}
+
+async function carregarClientesUI() {
+  try {
+    const r = await fetch(API.clientes + '/clientes');
+    const lista = await r.json();
+    dadosClientes = lista;
+    renderStats([{ label: 'Total de clientes', value: lista.length }]);
+    renderTabelaClientes(lista);
+  } catch {
+    document.getElementById('table-area').innerHTML = '<div class="empty">Erro ao conectar com a API de clientes.</div>';
+    document.getElementById('stats-grid').innerHTML = '';
+  }
+}
+
+async function carregarServicosUI() {
+  try {
+    const r = await fetch(API.servicos + '/servicos');
+    const lista = await r.json();
+    dadosServicos = lista;
+    const totalPreco = lista.reduce((s, sv) => s + (sv.preco || 0), 0);
+    renderStats([
+      { label: 'Total de serviços', value: lista.length },
+      { label: 'Ticket médio', value: 'R$ ' + (lista.length ? (totalPreco / lista.length).toFixed(2) : '0.00') }
+    ]);
+    renderTabelaServicos(lista);
+  } catch {
+    document.getElementById('table-area').innerHTML = '<div class="empty">Erro ao conectar com a API de serviços.</div>';
+    document.getElementById('stats-grid').innerHTML = '';
+  }
+}
+
+async function carregarAgendamentosUI() {
+  try {
+    const r = await fetch(API.agendamentos + '/agendamentos');
+    const lista = await r.json();
+    const agendados = lista.filter(a => a.status === 'agendado').length;
+    const confirmados = lista.filter(a => a.status === 'confirmado').length;
+    renderStats([
+      { label: 'Total de agendamentos', value: lista.length },
+      { label: 'Agendados', value: agendados },
+      { label: 'Confirmados', value: confirmados }
+    ]);
+    renderTabelaAgendamentos(lista);
+  } catch {
+    document.getElementById('table-area').innerHTML = '<div class="empty">Erro ao conectar com a API de agendamentos.</div>';
+    document.getElementById('stats-grid').innerHTML = '';
+  }
+}
+
+// ── Renders ─────────────────────────────────────────────────
+function renderStats(itens) {
+  const html = itens.map(i => `
+    <div class="stat-card">
+      <div class="stat-label">${i.label}</div>
+      <div class="stat-value">${i.value}</div>
+    </div>
+  `).join('');
+  document.getElementById('stats-grid').innerHTML = html;
+}
+
+function renderTabelaClientes(lista) {
+  if (!lista.length) {
+    document.getElementById('table-area').innerHTML = '<div class="empty">Nenhum cliente cadastrado ainda.</div>';
+    return;
+  }
+  const rows = lista.map(c => `
+    <tr>
+      <td>${c.id}</td>
+      <td><strong>${c.nome}</strong></td>
+      <td class="td-muted">${c.telefone || '—'}</td>
+      <td class="td-muted">${c.email || '—'}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="abrirModalEditar(${c.id})">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deletar(${c.id})">Remover</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('table-area').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>#</th><th>Nome</th><th>Telefone</th><th>E-mail</th><th>Ações</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderTabelaServicos(lista) {
+  if (!lista.length) {
+    document.getElementById('table-area').innerHTML = '<div class="empty">Nenhum serviço cadastrado ainda.</div>';
+    return;
+  }
+  const rows = lista.map(s => `
+    <tr>
+      <td><strong>${s.nome}</strong></td>
+      <td class="td-gold">R$ ${Number(s.preco).toFixed(2)}</td>
+      <td class="td-muted">${s.duracao_min || '—'} min</td>
+      <td><span class="badge ${s.ativo ? 'badge-green' : 'badge-gray'}">${s.ativo ? 'Ativo' : 'Inativo'}</span></td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="abrirModalEditar('${s.id}')">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deletar('${s.id}')">Remover</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('table-area').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>Serviço</th><th>Preço</th><th>Duração</th><th>Status</th><th>Ações</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+function renderTabelaAgendamentos(lista) {
+  if (!lista.length) {
+    document.getElementById('table-area').innerHTML = '<div class="empty">Nenhum agendamento cadastrado ainda.</div>';
+    return;
+  }
+
+  const statusBadge = s => {
+    const map = { agendado: 'badge-gold', confirmado: 'badge-green', cancelado: 'badge-red', concluido: 'badge-gray' };
+    return `<span class="badge ${map[s] || 'badge-gray'}">${s}</span>`;
+  };
+
+  const nomeCliente = id => {
+    const c = dadosClientes.find(c => c.id === id);
+    return c ? c.nome : `Cliente #${id}`;
+  };
+
+  const nomeServico = id => {
+    const s = dadosServicos.find(s => s.id === id);
+    return s ? s.nome : `Serviço #${id}`;
+  };
+
+  const rows = lista.map(a => `
+    <tr>
+      <td>${a.id}</td>
+      <td><strong>${nomeCliente(a.cliente_id)}</strong></td>
+      <td>${nomeServico(a.servico_id)}</td>
+      <td class="td-muted">${a.barbeiro}</td>
+      <td class="td-muted">${new Date(a.data_hora).toLocaleString('pt-BR')}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td>
+        <div class="actions">
+          <button class="btn btn-ghost btn-sm" onclick="abrirModalEditar(${a.id})">Editar</button>
+          <button class="btn btn-danger btn-sm" onclick="deletar(${a.id})">Remover</button>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  document.getElementById('table-area').innerHTML = `
+    <table>
+      <thead><tr>
+        <th>#</th><th>Cliente</th><th>Serviço</th><th>Barbeiro</th><th>Data/Hora</th><th>Status</th><th>Ações</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+}
+
+// ── Modal ────────────────────────────────────────────────────
+function abrirModalNovo() {
+  editandoId = null;
+  document.getElementById('modal-title').textContent = { clientes: 'Novo Cliente', servicos: 'Novo Serviço', agendamentos: 'Novo Agendamento' }[tabAtual];
+  document.getElementById('modal-body').innerHTML = formHtml(tabAtual, null);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+async function abrirModalEditar(id) {
+  editandoId = id;
+  document.getElementById('modal-title').textContent = { clientes: 'Editar Cliente', servicos: 'Editar Serviço', agendamentos: 'Editar Agendamento' }[tabAtual];
+
+  let dados = null;
+  try {
+    const urls = { clientes: `${API.clientes}/clientes/${id}`, servicos: `${API.servicos}/servicos/${id}`, agendamentos: `${API.agendamentos}/agendamentos/${id}` };
+    const r = await fetch(urls[tabAtual]);
+    dados = await r.json();
+  } catch {}
+
+  document.getElementById('modal-body').innerHTML = formHtml(tabAtual, dados);
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function fecharModal(e) {
+  if (e.target === document.getElementById('modal-overlay')) fecharModalDireto();
+}
+
+function fecharModalDireto() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editandoId = null;
+}
+
+function formHtml(tab, d) {
+  if (tab === 'clientes') return `
+    <div class="form-group"><label>Nome *</label><input id="f-nome" value="${d?.nome || ''}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Telefone</label><input id="f-tel" value="${d?.telefone || ''}"></div>
+      <div class="form-group"><label>E-mail</label><input id="f-email" value="${d?.email || ''}"></div>
+    </div>`;
+
+  if (tab === 'servicos') return `
+    <div class="form-group"><label>Nome do serviço *</label><input id="f-nome" value="${d?.nome || ''}"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Preço (R$)</label><input id="f-preco" type="number" step="0.01" value="${d?.preco || ''}"></div>
+      <div class="form-group"><label>Duração (min)</label><input id="f-dur" type="number" value="${d?.duracao_min || ''}"></div>
+    </div>
+    <div class="form-group"><label>Status</label>
+      <select id="f-ativo">
+        <option value="true" ${d?.ativo !== false ? 'selected' : ''}>Ativo</option>
+        <option value="false" ${d?.ativo === false ? 'selected' : ''}>Inativo</option>
+      </select>
+    </div>`;
+
+  if (tab === 'agendamentos') {
+    const optsClientes = dadosClientes.map(c => `<option value="${c.id}" ${d?.cliente_id == c.id ? 'selected' : ''}>${c.nome}</option>`).join('');
+    const optsServicos = dadosServicos.map(s => `<option value="${s.id}" ${d?.servico_id == s.id ? 'selected' : ''}>${s.nome}</option>`).join('');
+    const dtLocal = d?.data_hora ? new Date(d.data_hora).toISOString().slice(0,16) : '';
+    return `
+      <div class="form-row">
+        <div class="form-group"><label>Cliente *</label><select id="f-cliente">${optsClientes}</select></div>
+        <div class="form-group"><label>Serviço *</label><select id="f-servico">${optsServicos}</select></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Barbeiro *</label><input id="f-barbeiro" value="${d?.barbeiro || ''}"></div>
+        <div class="form-group"><label>Data e hora *</label><input id="f-dt" type="datetime-local" value="${dtLocal}"></div>
+      </div>
+      ${d ? `<div class="form-group"><label>Status</label>
+        <select id="f-status">
+          <option ${d.status === 'agendado' ? 'selected' : ''}>agendado</option>
+          <option ${d.status === 'confirmado' ? 'selected' : ''}>confirmado</option>
+          <option ${d.status === 'concluido' ? 'selected' : ''}>concluido</option>
+          <option ${d.status === 'cancelado' ? 'selected' : ''}>cancelado</option>
+        </select></div>` : ''}
+      <div class="form-group"><label>Observação</label><textarea id="f-obs" rows="2">${d?.observacao || ''}</textarea></div>`;
+  }
+}
+
+// ── Salvar ───────────────────────────────────────────────────
+async function salvar() {
+  let body = {};
+  let url = '';
+  let method = editandoId ? 'PUT' : 'POST';
+
+  if (tabAtual === 'clientes') {
+    const nome = document.getElementById('f-nome')?.value?.trim();
+    if (!nome) return toast('O campo Nome é obrigatório.', 'error');
+    body = { nome, telefone: document.getElementById('f-tel').value, email: document.getElementById('f-email').value };
+    url = editandoId ? `${API.clientes}/clientes/${editandoId}` : `${API.clientes}/clientes`;
+  }
+
+  if (tabAtual === 'servicos') {
+    const nome = document.getElementById('f-nome')?.value?.trim();
+    if (!nome) return toast('O campo Nome é obrigatório.', 'error');
+    body = { nome, preco: parseFloat(document.getElementById('f-preco').value) || 0, duracao_min: parseInt(document.getElementById('f-dur').value) || 30, ativo: document.getElementById('f-ativo').value === 'true' };
+    url = editandoId ? `${API.servicos}/servicos/${editandoId}` : `${API.servicos}/servicos`;
+  }
+
+  if (tabAtual === 'agendamentos') {
+    const cliente_id = document.getElementById('f-cliente')?.value;
+    const servico_id = document.getElementById('f-servico')?.value;
+    const barbeiro = document.getElementById('f-barbeiro')?.value?.trim();
+    const data_hora = document.getElementById('f-dt')?.value;
+    if (!barbeiro || !data_hora) return toast('Preencha todos os campos obrigatórios.', 'error');
+    body = { cliente_id: parseInt(cliente_id), servico_id, barbeiro, data_hora, observacao: document.getElementById('f-obs').value };
+    if (editandoId) body.status = document.getElementById('f-status').value;
+    url = editandoId ? `${API.agendamentos}/agendamentos/${editandoId}` : `${API.agendamentos}/agendamentos`;
+  }
+
+  try {
+    const r = await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) return toast(data.erro || 'Erro ao salvar.', 'error');
+    toast(editandoId ? 'Atualizado com sucesso!' : 'Cadastrado com sucesso!', 'success');
+    fecharModalDireto();
+    carregar();
+  } catch {
+    toast('Erro ao conectar com a API.', 'error');
+  }
+}
+
+// ── Deletar ──────────────────────────────────────────────────
+async function deletar(id) {
+  if (!confirm('Tem certeza que deseja remover este item?')) return;
+  const urls = { clientes: `${API.clientes}/clientes/${id}`, servicos: `${API.servicos}/servicos/${id}`, agendamentos: `${API.agendamentos}/agendamentos/${id}` };
+  try {
+    const r = await fetch(urls[tabAtual], { method: 'DELETE' });
+    const data = await r.json();
+    if (!r.ok) return toast(data.erro || 'Erro ao remover.', 'error');
+    toast('Removido com sucesso!', 'success');
+    carregar();
+  } catch {
+    toast('Erro ao conectar com a API.', 'error');
+  }
+}
+
+// ── Toast ────────────────────────────────────────────────────
+function toast(msg, tipo = 'success') {
+  const el = document.getElementById('toast');
+  const icone = tipo === 'success' ? '✓' : '✕';
+  el.innerHTML = `<span>${icone}</span> ${msg}`;
+  el.className = `toast ${tipo} show`;
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+// ── Init ─────────────────────────────────────────────────────
+carregar();
+</script>
+</body>
+</html>

@@ -1,0 +1,110 @@
+version: "3.9"
+
+networks:
+  barbearia-net:
+    driver: bridge
+
+volumes:
+  postgres-data:
+  mongo-data:
+
+services:
+
+  # ─── Banco de Dados Relacional ───────────────────────────────────────────────
+  postgres-db:
+    image: postgres:15
+    container_name: postgres-db
+    restart: always
+    environment:
+      POSTGRES_DB: barbearia
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha123
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - barbearia-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d barbearia"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─── Banco de Dados NoSQL ─────────────────────────────────────────────────────
+  mongo-db:
+    image: mongo:6
+    container_name: mongo-db
+    restart: always
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: senha123
+    volumes:
+      - mongo-data:/data/db
+    ports:
+      - "27017:27017"
+    networks:
+      - barbearia-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # ─── API de Clientes (PostgreSQL) ─────────────────────────────────────────────
+  api-clientes:
+    build: ./api-clientes
+    container_name: api-clientes
+    restart: always
+    environment:
+      POSTGRES_HOST: postgres-db
+      POSTGRES_DB: barbearia
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha123
+    ports:
+      - "5000:5000"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+    networks:
+      - barbearia-net
+
+  # ─── API de Serviços (MongoDB) ────────────────────────────────────────────────
+  api-servicos:
+    build: ./api-servicos
+    container_name: api-servicos
+    restart: always
+    environment:
+      MONGO_URI: mongodb://admin:senha123@mongo-db:27017/
+    ports:
+      - "5001:5001"
+    depends_on:
+      mongo-db:
+        condition: service_healthy
+    networks:
+      - barbearia-net
+
+  # ─── API de Agendamentos (PostgreSQL + comunica com outras APIs) ──────────────
+  api-agendamentos:
+    build: ./api-agendamentos
+    container_name: api-agendamentos
+    restart: always
+    environment:
+      POSTGRES_HOST: postgres-db
+      POSTGRES_DB: barbearia
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: senha123
+      API_CLIENTES_URL: http://api-clientes:5000
+      API_SERVICOS_URL: http://api-servicos:5001
+    ports:
+      - "5002:5002"
+    depends_on:
+      postgres-db:
+        condition: service_healthy
+      api-clientes:
+        condition: service_started
+      api-servicos:
+        condition: service_started
+    networks:
+      - barbearia-net
